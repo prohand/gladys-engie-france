@@ -24,7 +24,9 @@ once users can update.
 
 ## Scope
 
-In scope: the code of this repository and the Docker image it publishes.
+In scope: the code of this repository and the Docker image it publishes,
+including how it handles the Engie credentials and session tokens (sent only to
+Engie, kept in the `/data` volume, never logged).
 
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and

@@ -3,177 +3,928 @@
   "type": "device",
   "name": "Engie France",
   "description": {
-    "en": "Offres Elec Référence / Elec Car (super heures creuses) / gaz : modèles + consommation et factures…",
-    "fr": "Intégration Engie France pour Gladys Assistant.",
-    "de": "Engie France-Integration für Gladys Assistant.",
-    "es": "Integración de Engie France para Gladys Assistant."
+    "en": "Engie contracts in Gladys: Elec Référence, Elec Car, gas, daily consumption and invoices.",
+    "fr": "Vos contrats Engie dans Gladys : Elec Référence, Elec Car, gaz, consommation et factures.",
+    "de": "Engie-Verträge in Gladys: Elec Référence, Elec Car, Gas, Tagesverbrauch und Rechnungen.",
+    "es": "Sus contratos Engie en Gladys: Elec Référence, Elec Car, gas, consumo diario y facturas."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-engie-france:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-engie-france/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "keywords": ["engie", "elec car", "linky", "gazpar", "facture"],
+  "countries": ["FR"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Type the login of your Engie customer area (the one of the Engie app), save, then click \"Log in\". If Engie sends you a code, type it in \"Validate the code\": it is only asked once.",
+        "fr": "Saisissez les identifiants de votre espace client Engie (ceux de l'application Engie), enregistrez, puis cliquez sur « Se connecter ». Si Engie vous envoie un code, saisissez-le dans « Valider le code » : il n'est demandé qu'une fois.",
+        "de": "Gib die Zugangsdaten deines Engie-Kundenbereichs ein (die der Engie-App), speichere und klicke auf „Anmelden“. Sendet Engie dir einen Code, gib ihn unter „Code bestätigen“ ein: Er wird nur einmal verlangt.",
+        "es": "Introduzca los datos de acceso de su área de cliente Engie (los de la aplicación Engie), guarde y pulse «Iniciar sesión». Si Engie le envía un código, introdúzcalo en «Validar el código»: solo se pide una vez."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://particuliers.engie.fr",
+          "label": {
+            "en": "Engie customer area",
+            "fr": "Espace client Engie",
+            "de": "Engie-Kundenbereich",
+            "es": "Área de cliente Engie"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "E-mail",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "E-mail address of your Engie customer area.",
+        "fr": "Adresse e-mail de votre espace client Engie.",
+        "de": "E-Mail-Adresse deines Engie-Kundenbereichs.",
+        "es": "Dirección de correo de su área de cliente Engie."
+      },
+      "placeholder": {
+        "en": "e.g. name@example.com",
+        "fr": "ex. nom@exemple.fr",
+        "de": "z. B. name@beispiel.de",
+        "es": "p. ej. nombre@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Password of your Engie customer area. It is only sent to Engie.",
+        "fr": "Mot de passe de votre espace client Engie. Il n'est envoyé qu'à Engie.",
+        "de": "Passwort deines Engie-Kundenbereichs. Es wird nur an Engie gesendet.",
+        "es": "Contraseña de su área de cliente Engie. Solo se envía a Engie."
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "refresh_hours",
+      "type": "number",
+      "label": {
+        "en": "Refresh interval (hours)",
+        "fr": "Intervalle de rafraîchissement (heures)",
+        "de": "Aktualisierungsintervall (Stunden)",
+        "es": "Intervalo de actualización (horas)"
+      },
+      "description": {
+        "en": "How often the Engie account is read. Engie publishes a day the next day: a few reads a day are enough.",
+        "fr": "Fréquence de lecture du compte Engie. Engie publie une journée le lendemain : quelques lectures par jour suffisent.",
+        "de": "Wie oft das Engie-Konto gelesen wird. Engie veröffentlicht einen Tag am nächsten Tag: Einige Abrufe pro Tag genügen.",
+        "es": "Frecuencia de lectura de la cuenta Engie. Engie publica un día al día siguiente: bastan unas pocas lecturas al día."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 6,
+      "min": 1,
+      "max": 24
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "login",
+      "label": {
+        "en": "Log in",
+        "fr": "Se connecter",
+        "de": "Anmelden",
+        "es": "Iniciar sesión"
+      },
+      "description": {
+        "en": "Log in to Engie with the saved credentials, and receive the verification code if Engie asks for one.",
+        "fr": "Se connecter à Engie avec les identifiants enregistrés, et recevoir le code de vérification si Engie en demande un.",
+        "de": "Mit den gespeicherten Zugangsdaten bei Engie anmelden und den Bestätigungscode erhalten, falls Engie einen verlangt.",
+        "es": "Iniciar sesión en Engie con los datos guardados y recibir el código de verificación si Engie lo pide."
+      },
+      "timeout_seconds": 90
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "verify_code",
+      "label": {
+        "en": "Validate the code",
+        "fr": "Valider le code",
+        "de": "Code bestätigen",
+        "es": "Validar el código"
+      },
+      "description": {
+        "en": "Type the code Engie sent you (SMS, e-mail) or the one of your authenticator app.",
+        "fr": "Saisissez le code envoyé par Engie (SMS, e-mail) ou celui de votre application d'authentification.",
+        "de": "Gib den Code ein, den Engie dir gesendet hat (SMS, E-Mail), oder den deiner Authentifizierungs-App.",
+        "es": "Introduzca el código que le envió Engie (SMS, correo) o el de su aplicación de autenticación."
+      },
+      "timeout_seconds": 90,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "code",
+          "type": "string",
+          "label": {
+            "en": "Verification code",
+            "fr": "Code de vérification",
+            "de": "Bestätigungscode",
+            "es": "Código de verificación"
+          },
+          "placeholder": {
+            "en": "e.g. 123456",
+            "fr": "ex. 123456",
+            "de": "z. B. 123456",
+            "es": "p. ej. 123456"
+          },
           "required": true
         }
       ]
+    },
+    {
+      "key": "refresh",
+      "label": {
+        "en": "Refresh now",
+        "fr": "Rafraîchir maintenant",
+        "de": "Jetzt aktualisieren",
+        "es": "Actualizar ahora"
+      },
+      "description": {
+        "en": "Read the Engie account now: contracts, consumption, invoices and balance.",
+        "fr": "Lire le compte Engie maintenant : contrats, consommation, factures et solde.",
+        "de": "Das Engie-Konto jetzt lesen: Verträge, Verbrauch, Rechnungen und Saldo.",
+        "es": "Leer ahora la cuenta Engie: contratos, consumo, facturas y saldo."
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "key": "show_prices",
+      "label": {
+        "en": "Show my prices",
+        "fr": "Afficher mes prix",
+        "de": "Meine Preise anzeigen",
+        "es": "Mostrar mis precios"
+      },
+      "description": {
+        "en": "The kWh prices and subscription Engie reports, and the contract template to pick in Gladys.",
+        "fr": "Les prix du kWh et l'abonnement connus d'Engie, et le modèle de contrat à choisir dans Gladys.",
+        "de": "Die kWh-Preise und der Grundpreis laut Engie sowie die in Gladys zu wählende Vertragsvorlage.",
+        "es": "Los precios del kWh y la suscripción que indica Engie, y la plantilla de contrato a elegir en Gladys."
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "key": "logout",
+      "label": {
+        "en": "Log out",
+        "fr": "Se déconnecter",
+        "de": "Abmelden",
+        "es": "Cerrar sesión"
+      },
+      "description": {
+        "en": "Forget the Engie session saved by the integration.",
+        "fr": "Oublier la session Engie enregistrée par l'intégration.",
+        "de": "Die von der Integration gespeicherte Engie-Sitzung vergessen.",
+        "es": "Olvidar la sesión de Engie guardada por la integración."
+      }
     }
   ],
+  "energy_contracts": {
+    "templates": [
+      {
+        "key": "engie-elec-reference-base",
+        "name": {
+          "en": "Engie Elec Référence – Base",
+          "fr": "Engie Elec Référence – Base",
+          "de": "Engie Elec Référence – Grundtarif",
+          "es": "Engie Elec Référence – Base"
+        },
+        "description": {
+          "en": "Engie Elec Référence offer, Base option: one kWh price at all hours. Type the prices of your contract (\"Show my prices\" in the Engie integration, or your invoice).",
+          "fr": "Offre Engie Elec Référence, option Base : un seul prix du kWh à toute heure. Saisissez les prix de votre contrat (« Afficher mes prix » dans l'intégration Engie, ou votre facture).",
+          "de": "Engie-Angebot Elec Référence, Option Base: ein kWh-Preis zu jeder Stunde. Gib die Preise deines Vertrags ein („Meine Preise anzeigen“ in der Engie-Integration oder deine Rechnung).",
+          "es": "Oferta Engie Elec Référence, opción Base: un único precio del kWh a cualquier hora. Introduzca los precios de su contrato («Mostrar mis precios» en la integración Engie, o su factura)."
+        },
+        "country": "FR",
+        "currency": "EUR",
+        "timezone": "Europe/Paris",
+        "pricing_mode": "rules",
+        "version": "1",
+        "inputs": [
+          {
+            "key": "price_kwh",
+            "type": "number",
+            "unit": "€/kWh",
+            "required": true,
+            "label": {
+              "en": "kWh price (incl. taxes)",
+              "fr": "Prix du kWh TTC",
+              "de": "kWh-Preis (brutto)",
+              "es": "Precio del kWh (IVA incl.)"
+            }
+          },
+          {
+            "key": "subscription",
+            "type": "number",
+            "unit": "€/mois",
+            "required": true,
+            "label": {
+              "en": "Monthly subscription (incl. taxes)",
+              "fr": "Abonnement mensuel TTC",
+              "de": "Monatlicher Grundpreis (brutto)",
+              "es": "Suscripción mensual (IVA incl.)"
+            }
+          }
+        ],
+        "tariff": {
+          "tariff_version": 1,
+          "components": [
+            {
+              "key": "energy",
+              "kind": "consumption",
+              "rules": [],
+              "fallback": { "label": "base", "price": "{{input:price_kwh}}" }
+            },
+            {
+              "key": "subscription",
+              "kind": "fixed",
+              "amount": "{{input:subscription}}",
+              "per": "month"
+            }
+          ]
+        }
+      },
+      {
+        "key": "engie-elec-reference-hphc",
+        "name": {
+          "en": "Engie Elec Référence – Off-peak hours",
+          "fr": "Engie Elec Référence – Heures creuses",
+          "de": "Engie Elec Référence – Nebenzeit",
+          "es": "Engie Elec Référence – Horas valle"
+        },
+        "description": {
+          "en": "Engie Elec Référence offer, off-peak option: a lower kWh price during the off-peak hours of your Linky meter (shown on your invoice).",
+          "fr": "Offre Engie Elec Référence, option Heures creuses : un prix du kWh réduit pendant les heures creuses de votre compteur Linky (indiquées sur votre facture).",
+          "de": "Engie-Angebot Elec Référence, Option Nebenzeit: ein günstigerer kWh-Preis während der Nebenzeiten deines Linky-Zählers (auf deiner Rechnung angegeben).",
+          "es": "Oferta Engie Elec Référence, opción Horas valle: un precio del kWh reducido durante las horas valle de su contador Linky (indicadas en su factura)."
+        },
+        "country": "FR",
+        "currency": "EUR",
+        "timezone": "Europe/Paris",
+        "pricing_mode": "rules",
+        "version": "1",
+        "inputs": [
+          {
+            "key": "price_hp",
+            "type": "number",
+            "unit": "€/kWh",
+            "required": true,
+            "label": {
+              "en": "Peak kWh price (incl. taxes)",
+              "fr": "Prix du kWh heures pleines TTC",
+              "de": "kWh-Preis Hauptzeit (brutto)",
+              "es": "Precio kWh horas punta (IVA incl.)"
+            }
+          },
+          {
+            "key": "price_hc",
+            "type": "number",
+            "unit": "€/kWh",
+            "required": true,
+            "label": {
+              "en": "Off-peak kWh price (incl. taxes)",
+              "fr": "Prix du kWh heures creuses TTC",
+              "de": "kWh-Preis Nebenzeit (brutto)",
+              "es": "Precio kWh horas valle (IVA incl.)"
+            }
+          },
+          {
+            "key": "off_peak_slots",
+            "type": "time_intervals",
+            "required": true,
+            "default": [["22:00", "06:00"]],
+            "label": {
+              "en": "Off-peak hours",
+              "fr": "Heures creuses",
+              "de": "Nebenzeiten",
+              "es": "Horas valle"
+            }
+          },
+          {
+            "key": "subscription",
+            "type": "number",
+            "unit": "€/mois",
+            "required": true,
+            "label": {
+              "en": "Monthly subscription (incl. taxes)",
+              "fr": "Abonnement mensuel TTC",
+              "de": "Monatlicher Grundpreis (brutto)",
+              "es": "Suscripción mensual (IVA incl.)"
+            }
+          }
+        ],
+        "tariff": {
+          "tariff_version": 1,
+          "components": [
+            {
+              "key": "energy",
+              "kind": "consumption",
+              "rules": [
+                {
+                  "label": "off-peak",
+                  "when": { "time": "{{input:off_peak_slots}}" },
+                  "price": "{{input:price_hc}}"
+                }
+              ],
+              "fallback": { "label": "peak", "price": "{{input:price_hp}}" }
+            },
+            {
+              "key": "subscription",
+              "kind": "fixed",
+              "amount": "{{input:subscription}}",
+              "per": "month"
+            }
+          ]
+        }
+      },
+      {
+        "key": "engie-elec-car",
+        "name": {
+          "en": "Engie Elec Car – Super off-peak hours",
+          "fr": "Engie Elec Car – Super heures creuses",
+          "de": "Engie Elec Car – Super-Nebenzeit",
+          "es": "Engie Elec Car – Súper horas valle"
+        },
+        "description": {
+          "en": "Engie Elec Car offer for electric vehicles: a reduced kWh price during the off-peak hours, and a lower one still during the super off-peak hours (2 am to 6 am by default).",
+          "fr": "Offre Engie Elec Car pour les véhicules électriques : un prix du kWh réduit en heures creuses, et plus bas encore en super heures creuses (de 2 h à 6 h par défaut).",
+          "de": "Engie-Angebot Elec Car für Elektrofahrzeuge: ein günstigerer kWh-Preis in den Nebenzeiten und ein noch niedrigerer in der Super-Nebenzeit (standardmäßig 2 bis 6 Uhr).",
+          "es": "Oferta Engie Elec Car para vehículos eléctricos: un precio del kWh reducido en horas valle, y aún más bajo en súper horas valle (de 2 h a 6 h por defecto)."
+        },
+        "country": "FR",
+        "currency": "EUR",
+        "timezone": "Europe/Paris",
+        "pricing_mode": "rules",
+        "version": "1",
+        "inputs": [
+          {
+            "key": "price_hp",
+            "type": "number",
+            "unit": "€/kWh",
+            "required": true,
+            "label": {
+              "en": "Peak kWh price (incl. taxes)",
+              "fr": "Prix du kWh heures pleines TTC",
+              "de": "kWh-Preis Hauptzeit (brutto)",
+              "es": "Precio kWh horas punta (IVA incl.)"
+            }
+          },
+          {
+            "key": "price_hc",
+            "type": "number",
+            "unit": "€/kWh",
+            "required": true,
+            "label": {
+              "en": "Off-peak kWh price (incl. taxes)",
+              "fr": "Prix du kWh heures creuses TTC",
+              "de": "kWh-Preis Nebenzeit (brutto)",
+              "es": "Precio kWh horas valle (IVA incl.)"
+            }
+          },
+          {
+            "key": "price_super_hc",
+            "type": "number",
+            "unit": "€/kWh",
+            "required": true,
+            "label": {
+              "en": "Super off-peak kWh price (incl. taxes)",
+              "fr": "Prix du kWh super heures creuses TTC",
+              "de": "kWh-Preis Super-Nebenzeit (brutto)",
+              "es": "Precio kWh súper horas valle (IVA incl.)"
+            }
+          },
+          {
+            "key": "off_peak_slots",
+            "type": "time_intervals",
+            "required": true,
+            "default": [["22:00", "06:00"]],
+            "label": {
+              "en": "Off-peak hours",
+              "fr": "Heures creuses",
+              "de": "Nebenzeiten",
+              "es": "Horas valle"
+            }
+          },
+          {
+            "key": "super_off_peak_slots",
+            "type": "time_intervals",
+            "required": true,
+            "default": [["02:00", "06:00"]],
+            "label": {
+              "en": "Super off-peak hours",
+              "fr": "Super heures creuses",
+              "de": "Super-Nebenzeiten",
+              "es": "Súper horas valle"
+            }
+          },
+          {
+            "key": "subscription",
+            "type": "number",
+            "unit": "€/mois",
+            "required": true,
+            "label": {
+              "en": "Monthly subscription (incl. taxes)",
+              "fr": "Abonnement mensuel TTC",
+              "de": "Monatlicher Grundpreis (brutto)",
+              "es": "Suscripción mensual (IVA incl.)"
+            }
+          }
+        ],
+        "tariff": {
+          "tariff_version": 1,
+          "components": [
+            {
+              "key": "energy",
+              "kind": "consumption",
+              "rules": [
+                {
+                  "label": "super off-peak",
+                  "when": { "time": "{{input:super_off_peak_slots}}" },
+                  "price": "{{input:price_super_hc}}"
+                },
+                {
+                  "label": "off-peak",
+                  "when": { "time": "{{input:off_peak_slots}}" },
+                  "price": "{{input:price_hc}}"
+                }
+              ],
+              "fallback": { "label": "peak", "price": "{{input:price_hp}}" }
+            },
+            {
+              "key": "subscription",
+              "kind": "fixed",
+              "amount": "{{input:subscription}}",
+              "per": "month"
+            }
+          ]
+        }
+      }
+    ]
+  },
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "new_invoice",
+      "label": {
+        "en": "New Engie invoice",
+        "fr": "Nouvelle facture Engie",
+        "de": "Neue Engie-Rechnung",
+        "es": "Nueva factura de Engie"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "Engie issued a new invoice on the account.",
+        "fr": "Engie a émis une nouvelle facture sur le compte.",
+        "de": "Engie hat eine neue Rechnung für das Konto ausgestellt.",
+        "es": "Engie ha emitido una nueva factura en la cuenta."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Engie account",
+            "fr": "Compte Engie",
+            "de": "Engie-Konto",
+            "es": "Cuenta Engie"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "amount",
+          "type": "number",
+          "label": {
+            "en": "Amount (€)",
+            "fr": "Montant (€)",
+            "de": "Betrag (€)",
+            "es": "Importe (€)"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Invoice date",
+            "fr": "Date de la facture",
+            "de": "Rechnungsdatum",
+            "es": "Fecha de la factura"
+          }
+        },
+        {
+          "key": "due_date",
+          "type": "string",
+          "label": {
+            "en": "Due date",
+            "fr": "Date d'échéance",
+            "de": "Fälligkeitsdatum",
+            "es": "Fecha de vencimiento"
+          }
+        },
+        {
+          "key": "number",
+          "type": "string",
+          "label": {
+            "en": "Invoice number",
+            "fr": "Numéro de facture",
+            "de": "Rechnungsnummer",
+            "es": "Número de factura"
+          }
+        },
+        {
+          "key": "account",
+          "type": "string",
+          "label": {
+            "en": "Account number",
+            "fr": "Numéro de compte",
+            "de": "Kontonummer",
+            "es": "Número de cuenta"
+          }
+        }
+      ]
+    },
+    {
+      "key": "new_daily_consumption",
+      "label": {
+        "en": "New day of consumption",
+        "fr": "Nouvelle journée de consommation",
+        "de": "Neuer Verbrauchstag",
+        "es": "Nuevo día de consumo"
+      },
+      "description": {
+        "en": "Engie published the consumption of a new day (usually the day before).",
+        "fr": "Engie a publié la consommation d'une nouvelle journée (en général la veille).",
+        "de": "Engie hat den Verbrauch eines neuen Tages veröffentlicht (meist des Vortags).",
+        "es": "Engie ha publicado el consumo de un nuevo día (normalmente el día anterior)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Contract",
+            "fr": "Contrat",
+            "de": "Vertrag",
+            "es": "Contrato"
+          }
+        },
+        {
+          "key": "energy",
+          "type": "select",
+          "label": {
+            "en": "Energy",
+            "fr": "Énergie",
+            "de": "Energie",
+            "es": "Energía"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "electricity",
+              "label": {
+                "en": "Electricity",
+                "fr": "Électricité",
+                "de": "Strom",
+                "es": "Electricidad"
+              }
+            },
+            {
+              "value": "gas",
+              "label": {
+                "en": "Gas",
+                "fr": "Gaz",
+                "de": "Gas",
+                "es": "Gas"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "energy",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Energy",
+            "fr": "Énergie",
+            "de": "Energie",
+            "es": "Energía"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Day",
+            "fr": "Jour",
+            "de": "Tag",
+            "es": "Día"
+          }
+        },
+        {
+          "key": "kwh",
+          "type": "number",
+          "label": {
+            "en": "Consumption (kWh)",
+            "fr": "Consommation (kWh)",
+            "de": "Verbrauch (kWh)",
+            "es": "Consumo (kWh)"
+          }
+        },
+        {
+          "key": "cost",
+          "type": "number",
+          "label": {
+            "en": "Cost (€)",
+            "fr": "Coût (€)",
+            "de": "Kosten (€)",
+            "es": "Coste (€)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "balance_changed",
+      "label": {
+        "en": "Balance to pay changed",
+        "fr": "Solde à payer modifié",
+        "de": "Offener Betrag geändert",
+        "es": "Saldo pendiente modificado"
+      },
+      "description": {
+        "en": "The balance to pay of the Engie account changed (new invoice, payment, refund).",
+        "fr": "Le solde à payer du compte Engie a changé (nouvelle facture, paiement, remboursement).",
+        "de": "Der offene Betrag des Engie-Kontos hat sich geändert (neue Rechnung, Zahlung, Erstattung).",
+        "es": "El saldo pendiente de la cuenta Engie ha cambiado (nueva factura, pago, reembolso)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Engie account",
+            "fr": "Compte Engie",
+            "de": "Engie-Konto",
+            "es": "Cuenta Engie"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "balance",
+          "type": "number",
+          "label": {
+            "en": "New balance (€)",
+            "fr": "Nouveau solde (€)",
+            "de": "Neuer Saldo (€)",
+            "es": "Nuevo saldo (€)"
+          }
+        },
+        {
+          "key": "previous_balance",
+          "type": "number",
+          "label": {
+            "en": "Previous balance (€)",
+            "fr": "Solde précédent (€)",
+            "de": "Vorheriger Saldo (€)",
+            "es": "Saldo anterior (€)"
+          }
+        },
+        {
+          "key": "account",
+          "type": "string",
+          "label": {
+            "en": "Account number",
+            "fr": "Numéro de compte",
+            "de": "Kontonummer",
+            "es": "Número de cuenta"
+          }
+        }
+      ]
+    },
+    {
+      "key": "session_expired",
+      "label": {
+        "en": "Engie session expired",
+        "fr": "Session Engie expirée",
+        "de": "Engie-Sitzung abgelaufen",
+        "es": "Sesión de Engie caducada"
+      },
+      "description": {
+        "en": "Engie ended the session: log in again from the integration page.",
+        "fr": "Engie a mis fin à la session : reconnectez-vous depuis la page de l'intégration.",
+        "de": "Engie hat die Sitzung beendet: Melde dich auf der Seite der Integration erneut an.",
+        "es": "Engie ha cerrado la sesión: vuelva a iniciarla desde la página de la integración."
+      },
+      "variables": [
+        {
+          "key": "reason",
+          "type": "string",
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_data",
+      "label": {
+        "en": "Refresh Engie data",
+        "fr": "Rafraîchir les données Engie",
+        "de": "Engie-Daten aktualisieren",
+        "es": "Actualizar los datos de Engie"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the Engie account now and return the balance and the last invoice.",
+        "fr": "Lit le compte Engie maintenant et renvoie le solde et la dernière facture.",
+        "de": "Liest das Engie-Konto jetzt und gibt den Saldo und die letzte Rechnung zurück.",
+        "es": "Lee ahora la cuenta Engie y devuelve el saldo y la última factura."
+      },
+      "timeout_seconds": 120,
+      "outputs": [
+        {
+          "key": "balance",
+          "type": "number",
+          "label": {
+            "en": "Balance to pay (€)",
+            "fr": "Solde à payer (€)",
+            "de": "Offener Betrag (€)",
+            "es": "Saldo pendiente (€)"
+          }
+        },
+        {
+          "key": "last_invoice_amount",
+          "type": "number",
+          "label": {
+            "en": "Last invoice (€)",
+            "fr": "Dernière facture (€)",
+            "de": "Letzte Rechnung (€)",
+            "es": "Última factura (€)"
+          }
+        },
+        {
+          "key": "last_invoice_date",
+          "type": "string",
+          "label": {
+            "en": "Last invoice date",
+            "fr": "Date de la dernière facture",
+            "de": "Datum der letzten Rechnung",
+            "es": "Fecha de la última factura"
+          }
+        },
+        {
+          "key": "contracts",
+          "type": "number",
+          "label": {
+            "en": "Number of contracts",
+            "fr": "Nombre de contrats",
+            "de": "Anzahl der Verträge",
+            "es": "Número de contratos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_daily_consumption",
+      "label": {
+        "en": "Get the latest day of consumption",
+        "fr": "Lire la dernière journée de consommation",
+        "de": "Letzten Verbrauchstag abrufen",
+        "es": "Obtener el último día de consumo"
+      },
+      "description": {
+        "en": "The consumption and cost of the latest complete day, and the kWh price.",
+        "fr": "La consommation et le coût de la dernière journée complète, et le prix du kWh.",
+        "de": "Verbrauch und Kosten des letzten vollständigen Tages sowie der kWh-Preis.",
+        "es": "El consumo y el coste del último día completo, y el precio del kWh."
+      },
+      "timeout_seconds": 120,
       "fields": [
         {
-          "key": "device",
+          "key": "energy",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Energy",
+            "fr": "Énergie",
+            "de": "Energie",
+            "es": "Energía"
+          },
+          "required": true,
+          "default": "electricity",
+          "options": [
+            {
+              "value": "electricity",
+              "label": {
+                "en": "Electricity",
+                "fr": "Électricité",
+                "de": "Strom",
+                "es": "Electricidad"
+              }
+            },
+            {
+              "value": "gas",
+              "label": {
+                "en": "Gas",
+                "fr": "Gaz",
+                "de": "Gas",
+                "es": "Gas"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Day",
+            "fr": "Jour",
+            "de": "Tag",
+            "es": "Día"
+          }
+        },
+        {
+          "key": "kwh",
+          "type": "number",
+          "label": {
+            "en": "Consumption (kWh)",
+            "fr": "Consommation (kWh)",
+            "de": "Verbrauch (kWh)",
+            "es": "Consumo (kWh)"
+          }
+        },
+        {
+          "key": "cost",
+          "type": "number",
+          "label": {
+            "en": "Cost (€)",
+            "fr": "Coût (€)",
+            "de": "Kosten (€)",
+            "es": "Coste (€)"
+          }
+        },
+        {
+          "key": "price",
+          "type": "number",
+          "label": {
+            "en": "kWh price (€)",
+            "fr": "Prix du kWh (€)",
+            "de": "kWh-Preis (€)",
+            "es": "Precio del kWh (€)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "engie_overview",
+      "label": {
+        "en": "Engie account",
+        "fr": "Compte Engie",
+        "de": "Engie-Konto",
+        "es": "Cuenta Engie"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Latest day of electricity and gas, two weeks of consumption, balance and invoices.",
+        "fr": "Dernière journée d'électricité et de gaz, deux semaines de consommation, solde et factures.",
+        "de": "Letzter Strom- und Gastag, zwei Wochen Verbrauch, Saldo und Rechnungen.",
+        "es": "Último día de electricidad y gas, dos semanas de consumo, saldo y facturas."
+      },
+      "icon": "zap",
+      "action_timeout_seconds": 120
     }
   ]
 }
