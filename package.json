@@ -2,7 +2,7 @@
   "name": "gladys-engie-france",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Engie France integration for Gladys Assistant: Elec Référence and Elec Car contract templates, consumption, gas and invoices of the Engie customer account.",
   "type": "module",
   "main": "index.js",
   "scripts": {
