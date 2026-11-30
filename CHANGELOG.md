@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### Added
 
 - First version of the Engie France integration, created from the Gladys JavaScript template.
@@ -28,4 +30,5 @@ the notes of the version's GitHub Release.
 
 - Example code of the template (demonstration devices, Open-Meteo weather station) and its manifest entries, tests and documentation.
 
-[Unreleased]: https://github.com/prohand/gladys-engie-france/commits/main
+[Unreleased]: https://github.com/prohand/gladys-engie-france/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-engie-france/releases/tag/v1.1.0

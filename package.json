@@ -1,6 +1,6 @@
 {
   "name": "gladys-engie-france",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Engie France integration for Gladys Assistant: Elec Référence and Elec Car contract templates, consumption, gas and invoices of the Engie customer account.",
   "type": "module",
