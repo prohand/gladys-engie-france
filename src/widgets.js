@@ -16,6 +16,7 @@ import { ENERGIES, allContracts } from './engie/snapshot.js';
 import { STATUS } from './service.js';
 import { TEXTS, authMessage, refreshedMessage } from './messages.js';
 import { AuthenticationError } from './engie/errors.js';
+import { dateFormatter } from './dateFormatter.js';
 
 const logger = createLogger({ name: 'widgets' });
 
@@ -93,7 +94,7 @@ function formatDate(date, language) {
     return '–';
   }
   const [year, month, day] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat(language || 'en', { timeZone: 'UTC' }).format(
+  return dateFormatter(language || 'en', { timeZone: 'UTC' }).format(
     new Date(Date.UTC(year, month - 1, day)),
   );
 }
